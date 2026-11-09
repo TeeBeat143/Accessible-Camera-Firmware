@@ -5,24 +5,25 @@ const int JOY_Y_PIN   = 35;   // VERT
 const int JOY_SEL_PIN = 22;   // stick press
 const int CAM_BTN_PIN = 25;   // D25: camera on/off toggle
 const int REC_BTN_PIN = 33;   // D33: record start/stop toggle
-const int PAN_SERVO_PIN  = 18;
-const int TILT_SERVO_PIN = 19;
+const int TILT_SERVO_PIN = 18;
+const int PAN_SERVO_PIN  = 19;
+int dir = 0;
 
 // ===== Settings =====
-const bool  DRY_RUN      = true;   // true = print only, nothing moves
+const bool  DRY_RUN      = false;   // true = print only, nothing moves
 const bool  DEBUG_STICK  = true;   // also print the stick value (-1 to +1)
 const int   DEAD_ZONE    = 50;
 const float STICK_CURVE  = 1.0;    // 1.0 = straight line, 2.0 = gentler near the centre
-const float PAN_SPEED    = 10;
-const float TILT_SPEED   = 8;
-const int   PAN_MIN = 0,   PAN_MAX = 360;
-const int   TILT_MIN = 40, TILT_MAX = 120;
+const float PAN_SPEED    = 80;
+const float TILT_SPEED   = 80;
+const int   PAN_MIN = 0,   PAN_MAX = 180;
+const int   TILT_MIN = 45, TILT_MAX = 128;
 const bool  INVERT_TILT = false;
 const bool  INVERT_ACT  = false;
 
 Servo panServo, tiltServo;
 float panAngle = 90, tiltAngle = 90;
-int centreX = 2018, centreY = 4095 - 1968; //flipping y to have cartesian coordinates
+int centreX = 2018, centreY = 1968; //flipping y to have cartesian coordinates
 bool modePT = true;
 int act = 0;                          // -1 down, 0 stop, 1 up (print only)
 int camOn = 0, recOn = 0;
@@ -102,7 +103,7 @@ void loop() {
   if (pressed(recBtn, now)) recOn = !recOn;
 
   int rawX = analogRead(JOY_X_PIN);
-  int rawY = 4095 - analogRead(JOY_Y_PIN);
+  int rawY = analogRead(JOY_Y_PIN);
   float x = stickValue(rawX, centreX);
   float y = stickValue(rawY, centreY);
 
@@ -110,6 +111,28 @@ void loop() {
   // if (fabs(y) > 0.9) x = 0;
   // else if (fabs(x) > 0.9) y = 0;
 
+  // test
+  // if(dir == 0){
+  //   panAngle++;
+  //   panServo.write((int)panAngle);
+  //   tiltAngle++;
+  //   tiltServo.write((int)tiltAngle);
+  //   sleep(0.1);
+  //   if(panAngle >= 180 || tiltAngle >= 180){
+  //     dir = 1;
+  //   }
+  // }
+  // else {
+  //   panAngle--;
+  //   panServo.write((int)panAngle);
+  //   tiltAngle--;
+  //   tiltServo.write((int)tiltAngle);
+  //   sleep(0.1);
+  //   if(panAngle <= 0 || tiltAngle <= 0){
+  //     dir = 0;
+  //   }
+  // }
+  
   if (modePT) {
     act = 0;
     panAngle  += x * PAN_SPEED * dt;
