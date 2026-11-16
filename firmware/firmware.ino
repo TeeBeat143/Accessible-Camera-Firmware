@@ -1,4 +1,12 @@
 #include <ESP32Servo.h>
+#include <BTS7960.h>
+
+#define L_EN 12
+#define R_EN 13
+#define L_PWM 26
+#define R_PWM 27
+
+BTS7960 motor1(L_EN, R_EN, L_PWM, R_PWM);
 
 const int JOY_X_PIN   = 34;   // HORZ
 const int JOY_Y_PIN   = 35;   // VERT
@@ -69,15 +77,8 @@ void setup() {
   pinMode(CAM_BTN_PIN, INPUT_PULLUP);
   pinMode(REC_BTN_PIN, INPUT_PULLUP);
 
-  // Measure the resting centre
-  // long sx = 0, sy = 0;
-  // for (int i = 0; i < 64; i++) {
-  //   sx += analogRead(JOY_X_PIN);
-  //   sy += analogRead(JOY_Y_PIN);
-  //   delay(5);
-  // }
-  // int ax = sx / 64, ay = sy / 64;
-  // Serial.printf("centre X=%d Y=%d\n%d,%d\n", centreX, centreY, ax, ay);
+  motor1.begin();
+  motor1.enable();
 
   if (!DRY_RUN) {
     ESP32PWM::allocateTimer(0);
@@ -106,34 +107,9 @@ void loop() {
   int rawY = analogRead(JOY_Y_PIN);
   float x = stickValue(rawX, centreX);
   float y = stickValue(rawY, centreY);
-
-  // When one axis is pushed nearly to the end, ignore the other
-  // if (fabs(y) > 0.9) x = 0;
-  // else if (fabs(x) > 0.9) y = 0;
-
-  // test
-  // if(dir == 0){
-  //   panAngle++;
-  //   panServo.write((int)panAngle);
-  //   tiltAngle++;
-  //   tiltServo.write((int)tiltAngle);
-  //   sleep(0.1);
-  //   if(panAngle >= 180 || tiltAngle >= 180){
-  //     dir = 1;
-  //   }
-  // }
-  // else {
-  //   panAngle--;
-  //   panServo.write((int)panAngle);
-  //   tiltAngle--;
-  //   tiltServo.write((int)tiltAngle);
-  //   sleep(0.1);
-  //   if(panAngle <= 0 || tiltAngle <= 0){
-  //     dir = 0;
-  //   }
-  // }
   
   if (modePT) {
+    motor1.stop();
     act = 0;
     panAngle  += x * PAN_SPEED * dt;
     tiltAngle += (INVERT_TILT ? -y : y) * TILT_SPEED * dt;
@@ -144,8 +120,16 @@ void loop() {
       tiltServo.write((int)tiltAngle);
     }
   } else {
-    if (y == 0) act = 0;
+    if (y == 0) {act = 0; motor1.stop();}
     else act = ((y > 0) != INVERT_ACT) ? 1 : -1;
+
+    if (y > 0) {
+      motor1.pwm = 180;
+      motor1.front();
+    } else if (y < 0) {
+      motor1.pwm = 180;
+      motor1.back();
+    }
   }
 
   if (now - lastPrint >= 250) {
