@@ -6,17 +6,16 @@
 const int JOY_X_PIN   = 34;   // HORZ
 const int JOY_Y_PIN   = 35;   // VERT
 const int JOY_SEL_PIN = 22;   // stick press
-const int CAM_BTN_PIN = 26;   // D25: camera on/off toggle
-const int REC_BTN_PIN = 33;   // D33: record start/stop toggle
+const int CAM_BTN_PIN = 26;   // camera on/off toggle
+const int REC_BTN_PIN = 33;   // record start/stop toggle
 const int TILT_SERVO_PIN = 18;
 const int PAN_SERVO_PIN  = 19;
-int dir = 0;
 
 // ===== Settings =====
-const bool  DRY_RUN      = false;   // true = print only, nothing moves
-const bool  DEBUG_STICK  = true;   // also print the stick value (-1 to +1)
+const bool  DRY_RUN      = false;
+const bool  DEBUG_STICK  = true;
 const int   DEAD_ZONE    = 50;
-const float STICK_CURVE  = 1.0;    // 1.0 = straight line, 2.0 = gentler near the centre
+const float STICK_CURVE  = 1.0;
 const float PAN_SPEED    = 80;
 const float TILT_SPEED   = 80;
 const int   PAN_MIN = 0,   PAN_MAX = 180;
@@ -26,9 +25,9 @@ const bool  INVERT_ACT  = false;
 
 Servo panServo, tiltServo;
 float panAngle = 90, tiltAngle = 90;
-int centreX = 2018, centreY = 1968; //flipping y to have cartesian coordinates
+int centreX = 2018, centreY = 1968;
 bool modePT = true;
-int act = 0;                          // -1 down, 0 stop, 1 up (print only)
+int act = 0;                          // -1 down, 0 stop, 1 up
 int camOn = 0, recOn = 0;
 unsigned long lastMs, lastPrint = 0;
 
@@ -40,22 +39,18 @@ Button recBtn = {REC_BTN_PIN, HIGH, 0};
 // debouncer
 bool pressed(Button &b, unsigned long now) {
   bool s = digitalRead(b.pin);
-  
+
   if (s != b.last) {
     if (now - b.t > 25) {
       b.last = s;
       b.t = now;
-      
-      if (s == LOW) {
-        return true;
-      }
+      if (s == LOW) return true;
     }
   } else {
-    b.t = now; 
+    b.t = now;
   }
   return false;
 }
-
 
 float stickValue(int raw, int centre) {
   int d = raw - centre;
@@ -73,6 +68,8 @@ void setup() {
   pinMode(REC_BTN_PIN, INPUT_PULLUP);
   pinMode(L_PWM, OUTPUT);
   pinMode(R_PWM, OUTPUT);
+  digitalWrite(L_PWM, LOW);
+  digitalWrite(R_PWM, LOW);
 
   if (!DRY_RUN) {
     ESP32PWM::allocateTimer(0);
@@ -92,7 +89,7 @@ void loop() {
   float dt = (now - lastMs) / 1000.0;
   lastMs = now;
 
-  // Buttons
+  // buttons
   if (pressed(selBtn, now)) { modePT = !modePT; act = 0; }
   if (pressed(camBtn, now)) camOn = !camOn;
   if (pressed(recBtn, now)) recOn = !recOn;
@@ -101,10 +98,11 @@ void loop() {
   int rawY = analogRead(JOY_Y_PIN);
   float x = stickValue(rawX, centreX);
   float y = stickValue(rawY, centreY);
-  
+
   if (modePT) {
-    analogWrite(L_PWM, 0);
-    analogWrite(R_PWM, 0);
+    // motor off
+    digitalWrite(L_PWM, LOW);
+    digitalWrite(R_PWM, LOW);
     act = 0;
     panAngle  += x * PAN_SPEED * dt;
     tiltAngle += (INVERT_TILT ? -y : y) * TILT_SPEED * dt;
@@ -115,20 +113,12 @@ void loop() {
       tiltServo.write((int)tiltAngle);
     }
   } else {
-    if (y == 0) {
-      act = 0;
-      analogWrite(L_PWM, 0);
-      analogWrite(R_PWM, 0);
-    }
+    if (y == 0) act = 0;
     else act = ((y > 0) != INVERT_ACT) ? 1 : -1;
 
-    if (y > 0) {
-      analogWrite(R_PWM, 0);
-      analogWrite(L_PWM, 180);
-    } else if (y < 0) {
-      analogWrite(L_PWM, 0);
-      analogWrite(R_PWM, 180);
-    }
+    // act sets direction
+    digitalWrite(L_PWM, act == 1 ? HIGH : LOW);
+    digitalWrite(R_PWM, act == -1 ? HIGH : LOW);
   }
 
   if (now - lastPrint >= 250) {
