@@ -3,15 +3,15 @@
 
 #define L_EN 12
 #define R_EN 13
-#define L_PWM 26
-#define R_PWM 27
+#define L_PWM 27
+#define R_PWM 14
 
 BTS7960 motor1(L_EN, R_EN, L_PWM, R_PWM);
 
 const int JOY_X_PIN   = 34;   // HORZ
 const int JOY_Y_PIN   = 35;   // VERT
 const int JOY_SEL_PIN = 22;   // stick press
-const int CAM_BTN_PIN = 25;   // D25: camera on/off toggle
+const int CAM_BTN_PIN = 26;   // D25: camera on/off toggle
 const int REC_BTN_PIN = 33;   // D33: record start/stop toggle
 const int TILT_SERVO_PIN = 18;
 const int PAN_SERVO_PIN  = 19;
