@@ -1,12 +1,7 @@
 #include <ESP32Servo.h>
-#include <BTS7960.h>
 
-#define L_EN 12
-#define R_EN 13
 #define L_PWM 27
 #define R_PWM 14
-
-BTS7960 motor1(L_EN, R_EN, L_PWM, R_PWM);
 
 const int JOY_X_PIN   = 34;   // HORZ
 const int JOY_Y_PIN   = 35;   // VERT
@@ -76,9 +71,8 @@ void setup() {
   pinMode(JOY_SEL_PIN, INPUT_PULLUP);
   pinMode(CAM_BTN_PIN, INPUT_PULLUP);
   pinMode(REC_BTN_PIN, INPUT_PULLUP);
-
-  motor1.begin();
-  motor1.enable();
+  pinMode(L_PWM, OUTPUT);
+  pinMode(R_PWM, OUTPUT);
 
   if (!DRY_RUN) {
     ESP32PWM::allocateTimer(0);
@@ -109,7 +103,8 @@ void loop() {
   float y = stickValue(rawY, centreY);
   
   if (modePT) {
-    motor1.stop();
+    digitalWrite(L_PWM, LOW);
+    digitalWrite(R_PWM, LOW);
     act = 0;
     panAngle  += x * PAN_SPEED * dt;
     tiltAngle += (INVERT_TILT ? -y : y) * TILT_SPEED * dt;
@@ -120,15 +115,19 @@ void loop() {
       tiltServo.write((int)tiltAngle);
     }
   } else {
-    if (y == 0) {act = 0; motor1.stop();}
+    if (y == 0) {
+      act = 0;
+      digitalWrite(L_PWM, LOW);
+      digitalWrite(R_PWM, LOW);
+    }
     else act = ((y > 0) != INVERT_ACT) ? 1 : -1;
 
     if (y > 0) {
-      motor1.pwm = 180;
-      motor1.front();
+      analogWrite(L_PWM, 180);
+      digitalWrite(R_PWM, LOW);
     } else if (y < 0) {
-      motor1.pwm = 180;
-      motor1.back();
+      analogWrite(R_PWM, 180);
+      digitalWrite(L_PWM, LOW);
     }
   }
 
