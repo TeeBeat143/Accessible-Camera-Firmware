@@ -103,8 +103,8 @@ void loop() {
   float y = stickValue(rawY, centreY);
   
   if (modePT) {
-    digitalWrite(L_PWM, LOW);
-    digitalWrite(R_PWM, LOW);
+    analogWrite(L_PWM, 0);
+    analogWrite(R_PWM, 0);
     act = 0;
     panAngle  += x * PAN_SPEED * dt;
     tiltAngle += (INVERT_TILT ? -y : y) * TILT_SPEED * dt;
@@ -117,17 +117,17 @@ void loop() {
   } else {
     if (y == 0) {
       act = 0;
-      digitalWrite(L_PWM, LOW);
-      digitalWrite(R_PWM, LOW);
+      analogWrite(L_PWM, 0);
+      analogWrite(R_PWM, 0);
     }
     else act = ((y > 0) != INVERT_ACT) ? 1 : -1;
 
     if (y > 0) {
+      analogWrite(R_PWM, 0);
       analogWrite(L_PWM, 180);
-      digitalWrite(R_PWM, LOW);
     } else if (y < 0) {
+      analogWrite(L_PWM, 0);
       analogWrite(R_PWM, 180);
-      digitalWrite(L_PWM, LOW);
     }
   }
 
