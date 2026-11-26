@@ -14,11 +14,11 @@ const int PAN_SERVO_PIN  = 19;
 // ===== Settings =====
 const bool  DRY_RUN      = false;
 const bool  DEBUG_STICK  = true;
-const int   DEAD_ZONE    = 50;
+const int   DEAD_ZONE    = 550;
 const float STICK_CURVE  = 1.0;
 const float PAN_SPEED    = 80;
 const float TILT_SPEED   = 80;
-const int   PAN_MIN = 0,   PAN_MAX = 180;
+const int   PAN_MIN = 15,   PAN_MAX = 165;
 const int   TILT_MIN = 45, TILT_MAX = 128;
 const bool  INVERT_TILT = false;
 const bool  INVERT_ACT  = false;
