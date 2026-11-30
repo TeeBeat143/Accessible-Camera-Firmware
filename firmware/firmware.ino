@@ -74,7 +74,7 @@ Evt btnPoll(Btn &b, unsigned long now) {
 struct Button { int pin; bool last; unsigned long t; };
 Button selBtn = {JOY_SEL_PIN, HIGH, 0};
 
-bool pressed(Button &b, unsigned long now) {
+bool pressed(struct Button &b, unsigned long now) {
   bool s = digitalRead(b.pin);
   if (s != b.last) {
     if (now - b.t > 25) {
@@ -122,7 +122,8 @@ PhoneState seqResult = PH_OFF;
 
 bool phoneBusy() { return seq != nullptr; }
 
-void startSeq(const Step* s, uint8_t n, PhoneState result) {
+void startSeq(const struct Step* s, uint8_t n, PhoneState result);
+void startSeq(const struct Step* s, uint8_t n, PhoneState result) {
   seq = s; seqLen = n; seqIdx = 0; seqNext = millis(); seqResult = result;
 }
 
