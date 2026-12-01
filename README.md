@@ -24,7 +24,7 @@ Designed for an **ESP32** microcontroller connected to a 2-axis analog joystick 
 | **Power / Mode Button** | `PWR_BTN_PIN` (`J10 BTN_POWER`) | `26` | `INPUT_PULLUP` (active-LOW) |
 | **Record / Shutter Button** | `REC_BTN_PIN` (`J11 BTN_RECORD`) | `33` | `INPUT_PULLUP` (active-LOW) |
 | **Tilt Servo** | `TILT_SERVO_PIN` | `18` | 50 Hz PWM (`500–2400 µs`) |
-| **Pan Servo** | `PAN_SERVO_PIN` | `19` | 50 Hz PWM (`500–2400 µs`) |
+| **Pan Servo** | `PAN_SERVO_PIN` | `32` | 50 Hz PWM (`500–2400 µs`) |
 | **Actuator Up / Extend** | `L_PWM` | `27` | Digital output to H-bridge |
 | **Actuator Down / Retract** | `R_PWM` | `14` | Digital output to H-bridge |
 
