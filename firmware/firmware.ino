@@ -10,7 +10,7 @@ const int JOY_SEL_PIN    = 22;   // stick press
 const int PWR_BTN_PIN    = 26;   // J10 BTN_POWER  -> wake/open camera, photo<->video, long = close camera
 const int REC_BTN_PIN    = 33;   // J11 BTN_RECORD -> shutter / start-stop recording
 const int TILT_SERVO_PIN = 18;
-const int PAN_SERVO_PIN  = 19;
+const int PAN_SERVO_PIN  = 32;
 
 // ===== Settings =====
 const bool  DRY_RUN      = false;
