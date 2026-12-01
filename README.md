@@ -73,13 +73,6 @@ Behaviour details:
 | **ESP32Servo** | Install from the Library Manager. |
 | **ESP32 BLE Keyboard** by T-vK (`BleKeyboard.h`) | Install from GitHub: `https://github.com/T-vK/ESP32-BLE-Keyboard` |
 
-Using the Arduino CLI:
-
-```bash
-arduino-cli core install esp32:esp32@2.0.17
-arduino-cli config set library.enable_unsafe_install true
-arduino-cli lib install --git-url https://github.com/T-vK/ESP32-BLE-Keyboard
-```
 
 ### 2. Build & Flash
 
@@ -134,12 +127,3 @@ mode=PT X=2020 Y=1965 pan=90 tilt=90 act=0 ble=1 shots=0 rec=0  sx=0.00 sy=0.00
 ```
 
 `ble` is the Bluetooth connection (1 = connected), `shots` counts photo presses sent, and `rec` is 1 while the video key is being held.
-
----
-
-## Known Limitations
-
-- **iPhone only.** The photo/video approach relies on iOS volume-button camera shortcuts. Other phones were not tested.
-- **Phone must already be unlocked, with the Camera app open in Photo mode.** A Bluetooth keyboard cannot wake a phone, open an app, or switch camera modes.
-- **QuickTake hold is the part to verify on your phone.** Whether the iPhone treats a Bluetooth key held down as a physical volume-button hold should be confirmed by testing.
-- **Taking a still during a recording** and **switching Photo/Video** are on-screen taps, so they are not available over a Bluetooth keyboard.
