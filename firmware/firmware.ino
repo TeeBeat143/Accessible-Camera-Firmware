@@ -22,7 +22,7 @@ const float TILT_SPEED   = 80;
 const int   PAN_MIN = 15,   PAN_MAX = 165;
 const int   TILT_MIN = 45, TILT_MAX = 128;
 const bool  INVERT_TILT = false;
-const bool  INVERT_ACT  = false;
+const bool  INVERT_ACT  = true;
 
 const unsigned long SHUTTER_COOLDOWN_MS = 700;   // ignore extra presses right after a shutter press
 const unsigned long VIDEO_MIN_HOLD_MS   = 1500;  // iPhone needs the key held a moment before QuickTake starts
