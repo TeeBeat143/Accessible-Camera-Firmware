@@ -21,6 +21,7 @@ const float PAN_SPEED    = 80;
 const float TILT_SPEED   = 80;
 const int   PAN_MIN = 15,   PAN_MAX = 165;
 const int   TILT_MIN = 45, TILT_MAX = 128;
+const bool  INVERT_PAN  = true;   // changed here
 const bool  INVERT_TILT = false;
 const bool  INVERT_ACT  = true;
 
@@ -174,7 +175,7 @@ void loop() {
     digitalWrite(L_PWM, LOW);
     digitalWrite(R_PWM, LOW);
     act = 0;
-    panAngle  += x * PAN_SPEED * dt;
+    panAngle  += (INVERT_PAN ? -x : x) * PAN_SPEED * dt;   // changed here
     tiltAngle += (INVERT_TILT ? -y : y) * TILT_SPEED * dt;
     panAngle  = constrain(panAngle, PAN_MIN, PAN_MAX);
     tiltAngle = constrain(tiltAngle, TILT_MIN, TILT_MAX);
@@ -200,4 +201,4 @@ void loop() {
     Serial.println();
   }
   delay(10);
-}ç
+}
